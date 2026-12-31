@@ -118,9 +118,9 @@ export default function MetadataTool() {
                 </div>
               ) : null}
               {doc.meta.producer ? (
-                <div className="flex justify-between gap-4 sm:justify-start">
+                <div className="flex min-w-0 justify-between gap-4 sm:justify-start">
                   <dt className="text-fg-muted">Producer</dt>
-                  <dd className="truncate">{doc.meta.producer}</dd>
+                  <dd className="break-anywhere min-w-0">{doc.meta.producer}</dd>
                 </div>
               ) : null}
             </dl>

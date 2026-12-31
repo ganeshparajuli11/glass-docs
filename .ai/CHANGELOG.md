@@ -60,3 +60,16 @@
 - New: `tests/e2e/navigation.spec.ts` — link presence without JavaScript, menu
   open/close (click, Escape, outside click), route change closes the menu, and
   the phone drawer.
+
+## 2026-12-31 — Accessibility: readable small print, full keyboard use
+- Small grey, green, amber and red text now meets WCAG AA contrast (4.5:1) in
+  both themes; a unit test reads the stylesheet and keeps it that way.
+- New: "Skip to main content" link; visible focus ring on the file picker.
+- Fixed: reordering or deleting pages, and reordering or removing files, no
+  longer throws keyboard focus back to the top of the page. Page moves and
+  deletions are announced to screen readers.
+- Fixed: Escape inside a header menu returns to its button; tabbing out of a
+  menu closes it; links to a section no longer land under the sticky header.
+- Fixed: the metadata tool no longer scrolls sideways on narrow phones.
+- New: `src/lib/a11y/use-keep-focus.ts`, `tests/unit/contrast.test.ts`,
+  `tests/e2e/keyboard.spec.ts`.

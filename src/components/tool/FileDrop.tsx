@@ -48,15 +48,10 @@ export function FileDrop({ accept, multiple, onFiles, label, hint, disabled }: F
       )}
     >
       <UploadCloud className="mx-auto h-10 w-10 text-fg-subtle" aria-hidden="true" />
-      <p className="mt-3 font-medium">{label}</p>
-      <p className="mt-1 text-sm text-fg-muted">{hint}</p>
+      <p id={`${inputId}-label`} className="mt-3 font-medium">{label}</p>
+      <p id={`${inputId}-hint`} className="mt-1 text-sm text-fg-muted">{hint}</p>
       <div className="mt-4">
-        <label
-          htmlFor={inputId}
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-contrast transition-colors hover:bg-accent-hover"
-        >
-          Choose {multiple ? "files" : "a file"}
-        </label>
+        {/* The input is visually hidden, so its label has to show the focus ring. */}
         <input
           ref={inputRef}
           id={inputId}
@@ -64,12 +59,19 @@ export function FileDrop({ accept, multiple, onFiles, label, hint, disabled }: F
           accept={accept}
           multiple={multiple}
           disabled={disabled}
-          className="sr-only"
+          aria-describedby={`${inputId}-label ${inputId}-hint`}
+          className="peer sr-only"
           onChange={(e) => {
             handleFiles(e.target.files);
             e.target.value = "";
           }}
         />
+        <label
+          htmlFor={inputId}
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-accent-contrast transition-colors hover:bg-accent-hover peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--focus-ring)"
+        >
+          Choose {multiple ? "files" : "a file"}
+        </label>
       </div>
       <p className="mt-3 text-xs text-fg-subtle">
         Processed on your device — not uploaded.

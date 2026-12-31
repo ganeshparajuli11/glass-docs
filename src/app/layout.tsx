@@ -45,9 +45,12 @@ export default function RootLayout({
           />
         ) : null}
         <ThemeProvider>
+          <a href="#main" className="skip-link">
+            Skip to main content
+          </a>
           <Aurora />
           <Header />
-          <main id="main" className="flex-1">
+          <main id="main" tabIndex={-1} className="flex-1">
             {children}
           </main>
           <Footer />

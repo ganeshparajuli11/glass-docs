@@ -212,7 +212,7 @@ export default function RemoveExifTool() {
                     />
                   ) : null}
                   <div className="min-w-0 flex-1">
-                    <h3 className="break-anywhere text-sm font-semibold">{item.name}</h3>
+                    <h2 className="break-anywhere text-sm font-semibold">{item.name}</h2>
                     {item.error ? (
                       <p className="mt-1 flex items-start gap-2 text-sm text-error">
                         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />

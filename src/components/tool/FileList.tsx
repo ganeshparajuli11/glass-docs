@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 import { formatBytes } from "@/lib/files/format";
+import { useKeepFocus } from "@/lib/a11y/use-keep-focus";
 
 export interface ListedFile {
   id: string;
@@ -18,8 +19,15 @@ interface FileListProps {
 }
 
 export function FileList({ files, onMove, onRemove, reorderable }: FileListProps) {
+  const { listRef, keepFocusOn } = useKeepFocus<HTMLUListElement>();
+
   return (
-    <ul className="mt-4 space-y-2" aria-label="Selected files">
+    <ul
+      ref={listRef}
+      tabIndex={-1}
+      className="mt-4 space-y-2"
+      aria-label="Selected files"
+    >
       {files.map((f, i) => (
         <li
           key={f.id}
@@ -40,7 +48,11 @@ export function FileList({ files, onMove, onRemove, reorderable }: FileListProps
                   type="button"
                   aria-label={`Move ${f.file.name} up`}
                   disabled={i === 0}
-                  onClick={() => onMove?.(i, -1)}
+                  data-focus-key={`up-${f.id}`}
+                  onClick={() => {
+                    keepFocusOn(`up-${f.id}`, `down-${f.id}`);
+                    onMove?.(i, -1);
+                  }}
                   className="flex h-10 w-10 items-center justify-center rounded-full text-fg-muted hover:bg-accent-soft disabled:opacity-30"
                 >
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
@@ -49,7 +61,11 @@ export function FileList({ files, onMove, onRemove, reorderable }: FileListProps
                   type="button"
                   aria-label={`Move ${f.file.name} down`}
                   disabled={i === files.length - 1}
-                  onClick={() => onMove?.(i, 1)}
+                  data-focus-key={`down-${f.id}`}
+                  onClick={() => {
+                    keepFocusOn(`down-${f.id}`, `up-${f.id}`);
+                    onMove?.(i, 1);
+                  }}
                   className="flex h-10 w-10 items-center justify-center rounded-full text-fg-muted hover:bg-accent-soft disabled:opacity-30"
                 >
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -59,7 +75,12 @@ export function FileList({ files, onMove, onRemove, reorderable }: FileListProps
             <button
               type="button"
               aria-label={`Remove ${f.file.name}`}
-              onClick={() => onRemove(i)}
+              data-focus-key={`remove-${f.id}`}
+              onClick={() => {
+                const neighbour = files[i + 1] ?? files[i - 1];
+                if (neighbour) keepFocusOn(`remove-${neighbour.id}`);
+                onRemove(i);
+              }}
               className="flex h-10 w-10 items-center justify-center rounded-full text-fg-muted hover:bg-error-soft hover:text-error"
             >
               <X className="h-4 w-4" aria-hidden="true" />

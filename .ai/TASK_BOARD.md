@@ -28,7 +28,8 @@ Status values: Backlog | Ready | In Progress | Review | Done | Blocked
 | T-110 | Add SEO metadata, sitemap, robots, structured data | SEO | T-012 | Done | crawl/index validation pass |
 | T-111 | Add useful content and legal/about/contact drafts | SEO | T-110 | Done | no empty/thin pages; links and metadata pass |
 | T-112 | Add ads.txt mechanism and AdSense readiness screen | Connector/SEO | T-102,T-111 | Backlog | disabled by default; no invented ID; path verified |
-| T-200 | Full accessibility and responsive review | QA/Design | core tools | Ready | no critical/serious axe; manual keyboard checklist |
+| T-200 | Full accessibility and responsive review, part 1: axe on every page, contrast, keyboard focus | QA/Design | core tools | Done | 2026-12-31 · 0 axe violations on 65 pages and on 26 tool states (light/dark, 320/1280) |
+| T-203 | Accessibility review, part 2: focus after a result or error replaces the form, and after the last file is removed; real screen reader pass (VoiceOver, NVDA) | QA/Design | T-200 | Ready | focus never falls back to the page body; owner or tester notes recorded |
 | T-201 | Full privacy network and security review | QA | core tools,T-100 | Ready | no file exfiltration; no secrets; RLS passes |
 | T-202 | Performance and memory optimization | QA/PDF engine | core tools | Ready | budgets and stress fixtures pass |
 | T-210 | Configure production deployment candidate | Deployment/Connector | T-200,T-201,T-202 | Backlog | provider terms verified; deploy/smoke/rollback pass |
@@ -41,7 +42,7 @@ None — local milestone complete. T-102 is Review (AdSlot done locally; Supabas
 
 ## Next Ready task
 
-T-200/T-202 locally, or T-100/T-210 with user credentials.
+T-202/T-203 locally, or T-100/T-210 with user credentials.
 
 ## Expansion backlog (added 2026-07-18, from owner's feature plan)
 

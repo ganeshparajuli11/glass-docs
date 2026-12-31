@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCw, Trash2 } from "lucide-react";
 import { destroyDocument, openDocument, renderPageToCanvas } from "@/lib/pdf/pdfjs";
+import { useKeepFocus } from "@/lib/a11y/use-keep-focus";
 import { cn } from "@/lib/utils";
 
 const THUMBNAIL_BUDGET = 120;
@@ -49,6 +50,9 @@ export function PageOrganizer({ bytes, capabilities, pages, onChange }: PageOrga
   const [thumbs, setThumbs] = useState<Map<number, string>>(new Map());
   const [thumbsDone, setThumbsDone] = useState(false);
   const cancelled = useRef(false);
+  const { listRef, keepFocusOn } = useKeepFocus<HTMLUListElement>();
+  /** Spoken after a move or delete; the visual change is silent otherwise. */
+  const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
     cancelled.current = false;
@@ -84,7 +88,26 @@ export function PageOrganizer({ bytes, capabilities, pages, onChange }: PageOrga
     if (target < 0 || target >= pages.length) return;
     const next = pages.slice();
     [next[index], next[target]] = [next[target], next[index]];
+    const { sourceIndex } = pages[index];
+    // At either end the pressed button becomes disabled, so fall back to its twin.
+    keepFocusOn(
+      ...(dir === 1
+        ? [`later-${sourceIndex}`, `earlier-${sourceIndex}`]
+        : [`earlier-${sourceIndex}`, `later-${sourceIndex}`]),
+    );
+    setAnnouncement(
+      `Page ${sourceIndex + 1} moved to position ${target + 1} of ${pages.length}`,
+    );
     onChange(next);
+  };
+
+  const remove = (index: number) => {
+    const neighbour = pages[index + 1] ?? pages[index - 1];
+    if (neighbour) keepFocusOn(`delete-${neighbour.sourceIndex}`);
+    setAnnouncement(
+      `Page ${pages[index].sourceIndex + 1} deleted, ${pages.length - 1} left`,
+    );
+    onChange(pages.filter((_, i) => i !== index));
   };
 
   const bulkSelect = (mode: "all" | "none" | "odd" | "even") => {
@@ -125,7 +148,13 @@ export function PageOrganizer({ bytes, capabilities, pages, onChange }: PageOrga
         </div>
       ) : null}
 
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+
       <ul
+        ref={listRef}
+        tabIndex={-1}
         className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
         aria-label="Document pages"
       >
@@ -133,7 +162,9 @@ export function PageOrganizer({ bytes, capabilities, pages, onChange }: PageOrga
           const thumb = thumbs.get(page.sourceIndex);
           return (
             <li
-              key={`${page.sourceIndex}-${index}`}
+              // Not the position: that would rebuild the card on every move and
+              // throw away keyboard focus. Each source page appears once.
+              key={page.sourceIndex}
               className={cn(
                 "rounded-(--radius-sm) border p-2 text-center",
                 page.selected && "ring-2 ring-(--focus-ring)",
@@ -190,6 +221,7 @@ export function PageOrganizer({ bytes, capabilities, pages, onChange }: PageOrga
                       type="button"
                       aria-label={`Move page ${page.sourceIndex + 1} earlier`}
                       disabled={index === 0}
+                      data-focus-key={`earlier-${page.sourceIndex}`}
                       onClick={() => move(index, -1)}
                       className="flex h-9 w-9 items-center justify-center rounded-full text-fg-muted hover:bg-accent-soft disabled:opacity-30"
                     >
@@ -199,6 +231,7 @@ export function PageOrganizer({ bytes, capabilities, pages, onChange }: PageOrga
                       type="button"
                       aria-label={`Move page ${page.sourceIndex + 1} later`}
                       disabled={index === pages.length - 1}
+                      data-focus-key={`later-${page.sourceIndex}`}
                       onClick={() => move(index, 1)}
                       className="flex h-9 w-9 items-center justify-center rounded-full text-fg-muted hover:bg-accent-soft disabled:opacity-30"
                     >
@@ -211,7 +244,8 @@ export function PageOrganizer({ bytes, capabilities, pages, onChange }: PageOrga
                     type="button"
                     aria-label={`Delete page ${page.sourceIndex + 1}`}
                     disabled={pages.length <= 1}
-                    onClick={() => onChange(pages.filter((_, i) => i !== index))}
+                    data-focus-key={`delete-${page.sourceIndex}`}
+                    onClick={() => remove(index)}
                     className="flex h-9 w-9 items-center justify-center rounded-full text-fg-muted hover:bg-error-soft hover:text-error disabled:opacity-30"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />

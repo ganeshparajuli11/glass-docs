@@ -2,14 +2,18 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* GlassTools design tokens */
+/*
+  GlassTools design tokens.
+  Text colours must keep 4.5:1 contrast on every surface they sit on —
+  tests/unit/contrast.test.ts reads this file and checks them.
+*/
 
 :root {
   --bg-base: #f4f6fb;
   --bg-raised: #ffffff;
   --fg: #16181d;
   --fg-muted: #545b6b;
-  --fg-subtle: #7d8393;
+  --fg-subtle: #616878;
   --glass-soft-bg: rgba(255, 255, 255, 0.55);
   --glass-soft-border: rgba(22, 24, 29, 0.08);
   --glass-strong-bg: rgba(255, 255, 255, 0.78);
@@ -19,11 +23,11 @@
   --accent-hover: #3a4ad0;
   --accent-contrast: #ffffff;
   --accent-soft: rgba(70, 88, 230, 0.1);
-  --success: #157a4c;
+  --success: #116b42;
   --success-soft: rgba(21, 122, 76, 0.1);
-  --warning: #97620b;
+  --warning: #7f5207;
   --warning-soft: rgba(151, 98, 11, 0.12);
-  --error: #c03434;
+  --error: #b02b2b;
   --error-soft: rgba(192, 52, 52, 0.09);
   --info: #2361aa;
   --info-soft: rgba(35, 97, 170, 0.1);
@@ -48,7 +52,7 @@
   --bg-raised: #161923;
   --fg: #e8eaf1;
   --fg-muted: #a3a9ba;
-  --fg-subtle: #8189a0;
+  --fg-subtle: #8d95ab;
   --glass-soft-bg: rgba(22, 25, 35, 0.5);
   --glass-soft-border: rgba(232, 234, 241, 0.09);
   --glass-strong-bg: rgba(22, 25, 35, 0.76);
@@ -101,7 +105,8 @@
     "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
 
-html { color-scheme: light; }
+/* Anchor targets must not land underneath the sticky header. */
+html { color-scheme: light; scroll-padding-top: 6rem; }
 html.dark { color-scheme: dark; }
 
 body {
@@ -115,6 +120,28 @@ body {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* The skip link moves focus here; the whole page needs no outline for that. */
+main:focus { outline: none; }
+
+/* First stop for keyboard users: off screen until it has focus. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+  border-radius: 9999px;
 }
 
 ::selection { background: var(--accent-soft); }

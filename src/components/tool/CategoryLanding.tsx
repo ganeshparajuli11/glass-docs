@@ -51,11 +51,17 @@ export function CategoryLanding({ page }: { page: CategoryPage }) {
           <p key={para.slice(0, 24)}>{para}</p>
         ))}
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {categoryTools.map((tool) => (
-          <ToolCard key={tool.slug} tool={tool} />
-        ))}
-      </div>
+      <section aria-labelledby={`${page.category}-tools`} className="mt-6">
+        {/* Keeps the outline h1 > h2 > h3; sighted visitors see the cards directly. */}
+        <h2 id={`${page.category}-tools`} className="sr-only">
+          Choose a tool
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {categoryTools.map((tool) => (
+            <ToolCard key={tool.slug} tool={tool} />
+          ))}
+        </div>
+      </section>
       <WorkflowBlocks
         items={workflowsForCategory(page.category)}
         heading="Common jobs these tools are used for"

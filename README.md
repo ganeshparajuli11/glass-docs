@@ -30,3 +30,9 @@ npx playwright install chromium && npm run test:e2e   # browser journeys
 ```
 
 Node 22 LTS recommended. See `VERSIONS_SNAPSHOT.md` and `.ai/HANDOFF.md` for state.
+
+### Accessibility
+
+Every page and tool is meant to work with a keyboard alone and to meet WCAG 2 AA
+contrast in light and dark themes. `tests/unit/contrast.test.ts` checks the
+colour tokens and `tests/e2e/keyboard.spec.ts` checks focus behaviour.

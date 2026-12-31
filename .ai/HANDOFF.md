@@ -1,5 +1,16 @@
 # Current Handoff
 
+## Session update (2026-12-31, daily contributor — accessibility review, T-200 part 1)
+
+- Method: axe-core 4.12 (already in node_modules through eslint; not added as a dependency) run in headless Chromium over all 65 exported pages, light/dark × 320/1280, plus 26 states with a menu open or a file loaded. Before: serious contrast failures in the light theme on every page. After: 0 violations.
+- Tokens darkened: light `--fg-subtle`, `--success`, `--warning`, `--error`; dark `--fg-subtle`. tests/unit/contrast.test.ts reads globals.css and enforces 4.5:1 on the page, reading cards, glass over the aurora, and tinted panels.
+- Keyboard: skip link + focusable `<main>`; file picker focus ring (the input sits BEFORE its label so `peer-focus-visible` works); Escape returns to the menu button that was open; tabbing out closes the menu; scroll-padding for the sticky header.
+- src/lib/a11y/use-keep-focus.ts: call `keepFocusOn(...keys)` before changing a list so focus survives a move or removal. Used by PageOrganizer and FileList. PageOrganizer cards are keyed by sourceIndex only; adding the position back would drop focus on every move.
+- Also fixed: metadata tool scrolled sideways at 320px (long producer name).
+- Tests: tests/unit/contrast.test.ts, tests/e2e/keyboard.spec.ts.
+- Not done: no real screen reader was used. See T-203.
+- Next: T-203, or the guide "how to remove the password from a bank statement PDF". Following TOOL day: Sign PDF (queue 7) unless the owner unblocks HEIC (T-326).
+
 ## Session update (2026-10-31, daily contributor — TOOL day: Protect PDF + Unlock PDF)
 
 - Shipped /tools/protect-pdf and /tools/unlock-pdf (35 tools live, PDF hub 16). Engine: qpdf 12.2 WASM from @neslinesli93/qpdf-wasm 0.3 (ISC/Apache-2.0). scripts/copy-qpdf-assets.mjs (in dev/build/build:static) copies qpdf.js + qpdf.wasm + NOTICE.txt into public/qpdf (git-ignored); public/qpdf-worker.js (committed, classic worker, importScripts) runs one fresh instance per job and captures console output (qpdf.js binds console.log/error at instantiation — it ignores print/printErr). ADR-010.
