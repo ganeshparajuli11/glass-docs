@@ -63,9 +63,16 @@ export function MainNav({ menus, links }: MainNavProps) {
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      // Return focus to the button that opened the menu. Looked up before
+      // closing, and only among visible buttons: the phone "Menu" button is in
+      // the DOM on wide screens too, where focusing it would do nothing.
+      const opener = Array.from(
+        navRef.current?.querySelectorAll<HTMLElement>(
+          'button[aria-expanded="true"]',
+        ) ?? [],
+      ).find((button) => button.getClientRects().length > 0);
       close();
-      // Return focus to something predictable rather than the document body.
-      navRef.current?.querySelector("button")?.focus();
+      opener?.focus();
     };
     const onPointerDown = (event: PointerEvent) => {
       if (navRef.current?.contains(event.target as Node)) return;
@@ -81,7 +88,19 @@ export function MainNav({ menus, links }: MainNavProps) {
   }, [open, mobileOpen]);
 
   return (
-    <div ref={navRef} className="flex items-center xl:flex-1 xl:justify-end">
+    <div
+      ref={navRef}
+      onBlur={(event) => {
+        // Tabbing out of an open menu closes it, so it never covers the
+        // element that now has focus. A null target means the window itself
+        // lost focus, which is not a reason to close anything.
+        const next = event.relatedTarget;
+        if (next === null || event.currentTarget.contains(next)) return;
+        setOpen(null);
+        setMobileOpen(false);
+      }}
+      className="flex items-center xl:flex-1 xl:justify-end"
+    >
       <button
         type="button"
         aria-expanded={mobileOpen}

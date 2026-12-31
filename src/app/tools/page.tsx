@@ -47,7 +47,7 @@ export default function ToolsPage() {
         clears everything.
       </p>
 
-      <nav aria-label="Tool categories" className="mt-6 flex flex-wrap gap-2">
+      <nav aria-label="Browse by category" className="mt-6 flex flex-wrap gap-2">
         {categoryPages.map((category) => (
           <Link
             key={category.path}
