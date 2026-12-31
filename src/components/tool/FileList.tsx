@@ -78,7 +78,16 @@ export function FileList({ files, onMove, onRemove, reorderable }: FileListProps
               data-focus-key={`remove-${f.id}`}
               onClick={() => {
                 const neighbour = files[i + 1] ?? files[i - 1];
-                if (neighbour) keepFocusOn(`remove-${neighbour.id}`);
+                if (neighbour) {
+                  keepFocusOn(`remove-${neighbour.id}`);
+                } else {
+                  // The list disappears with its last file, so go back to the
+                  // file picker in the same workspace.
+                  listRef.current
+                    ?.closest("section")
+                    ?.querySelector<HTMLInputElement>('input[type="file"]')
+                    ?.focus();
+                }
                 onRemove(i);
               }}
               className="flex h-10 w-10 items-center justify-center rounded-full text-fg-muted hover:bg-error-soft hover:text-error"

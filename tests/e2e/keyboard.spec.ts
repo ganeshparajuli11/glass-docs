@@ -51,7 +51,9 @@ test("reordering pages keeps focus on the page being moved", async ({ page }) =>
   await later.focus();
   await page.keyboard.press("Enter");
   await expect(later).toBeFocused();
-  await expect(page.getByText("Page 1 moved to position 2 of 3")).toBeAttached();
+  await expect(
+    page.locator("[aria-live=polite]", { hasText: "Page 1 moved to position 2 of 3" }),
+  ).toBeAttached();
 
   // The second press reaches the end, where "later" is disabled.
   await page.keyboard.press("Enter");
@@ -86,6 +88,22 @@ test("reordering files keeps focus on the file being moved", async ({ page }) =>
   await page.getByRole("button", { name: "Move a.pdf down" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Move a.pdf up" })).toBeFocused();
+});
+
+test("removing files moves focus to the next one, then to the file picker", async ({ page }) => {
+  await page.goto("/tools/merge-pdf");
+  await fileInput(page).setInputFiles([
+    await samplePdf("a.pdf", 1),
+    await samplePdf("b.pdf", 1),
+  ]);
+
+  await page.getByRole("button", { name: "Remove a.pdf" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Remove b.pdf" })).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("list", { name: "Selected files" })).toHaveCount(0);
+  await expect(fileInput(page)).toBeFocused();
 });
 
 test.describe("header menus from the keyboard", () => {
